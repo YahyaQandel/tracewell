@@ -1,1 +1,21 @@
-/* app styles: token variables only */
+/* App-level styles. Token variables only, no hex values. */
+.tw-page { min-height: 100vh; background: var(--tw-bg); color: var(--tw-fg); }
+.tw-page--center { display: flex; align-items: center; justify-content: center; padding: var(--tw-sp-4, 16px); }
+.tw-main { padding: var(--tw-sp-6, 24px); max-width: 720px; }
+.tw-blank { min-height: 100vh; display: flex; align-items: center; justify-content: center; background: var(--tw-bg); }
+.tw-login { width: 360px; max-width: 100%; box-sizing: border-box; }
+.tw-login__logo { margin-bottom: var(--tw-sp-4, 16px); }
+.tw-login__form { display: flex; flex-direction: column; gap: var(--tw-sp-4, 16px); margin-top: var(--tw-sp-4, 16px); }
+.tw-login__field { display: flex; flex-direction: column; gap: var(--tw-sp-2, 8px); }
+.tw-login__field .tw-field, .tw-login__field .tw-input { width: 100%; box-sizing: border-box; }
+.tw-login__submit { width: 100%; justify-content: center; }
+.tw-errpanel { display: flex; align-items: flex-start; gap: var(--tw-sp-2, 8px); padding: var(--tw-sp-2, 8px) var(--tw-sp-3, 12px); background: var(--tw-fail-soft); border: 1px solid var(--tw-fail); color: var(--tw-fg); border-radius: var(--tw-radius-md, 6px); font-size: var(--tw-fs-sm, 13px); }
+.tw-errpanel[hidden] { display: none; }
+.tw-errpanel--bar { margin: var(--tw-sp-3, 12px) var(--tw-sp-6, 24px) 0; }
+.tw-errpanel svg { color: var(--tw-fail); margin-top: 2px; }
+.tw-username { margin-right: var(--tw-sp-2, 8px); }
+.tw-body { margin: var(--tw-sp-2, 8px) 0; color: var(--tw-fg); }
+@media (max-width: 480px) {
+  .tw-main { padding: var(--tw-sp-4, 16px); }
+  .tw-username { overflow: hidden; text-overflow: ellipsis; max-width: 40vw; white-space: nowrap; }
+}
