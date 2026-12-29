@@ -44,7 +44,7 @@ auth = "gh CLI (gh issue / gh project), already authenticated as YahyaQandel"
 # ourselves: "TW-<next_number> <issue title>". Bump next_number every time
 # an issue is created so keys stay sequential and unique.
 key_prefix = "TW"
-next_number = 4
+next_number = 66
 
 # Tech stack and commands the developer/tester agents need to build, run,
 # and test this project.
