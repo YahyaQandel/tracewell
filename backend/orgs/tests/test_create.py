@@ -1,0 +1,155 @@
+from unittest import mock
+
+from rest_framework.test import APIClient, APITestCase
+
+from accounts.tests.helpers import csrf_client, csrf_post, make_user
+from orgs.models import Membership, Organization
+
+URL = "/api/orgs/"
+ANON_DETAIL = "Authentication credentials were not provided."
+
+
+class CreateOrgTests(APITestCase):
+    def setUp(self):
+        self.user = make_user("alice")
+        self.client = csrf_client()
+        self.client.force_login(self.user)
+
+    def post(self, body):
+        return csrf_post(self.client, URL, body)
+
+    def assertNothingCreated(self):
+        self.assertEqual(Organization.objects.count(), 0)
+        self.assertEqual(Membership.objects.count(), 0)
+
+    def test_c1_returns_201_with_owner_role(self):
+        res = self.post({"name": "Acme"})
+        self.assertEqual(res.status_code, 201)
+        body = res.json()
+        org = Organization.objects.get()
+        self.assertEqual(
+            set(body), {"id", "name", "role", "created_at"}
+        )
+        self.assertEqual(body["id"], org.id)
+        self.assertEqual(body["name"], "Acme")
+        self.assertEqual(body["role"], "owner")
+        self.assertTrue(body["created_at"])
+
+    def test_c2_one_org_one_owner_membership(self):
+        self.post({"name": "Acme"})
+        self.assertEqual(Organization.objects.count(), 1)
+        m = Membership.objects.get()
+        self.assertEqual((m.user_id, m.role), (self.user.id, "owner"))
+        self.assertEqual(m.organization.name, "Acme")
+
+    def test_c3_blank(self):
+        res = self.post({"name": ""})
+        self.assertEqual(res.status_code, 400)
+        self.assertEqual(res.json(), {"name": ["This field may not be blank."]})
+        self.assertNothingCreated()
+
+    def test_c4_whitespace_only(self):
+        res = self.post({"name": "   \t "})
+        self.assertEqual(res.status_code, 400)
+        self.assertEqual(res.json(), {"name": ["This field may not be blank."]})
+        self.assertNothingCreated()
+
+    def test_c5_missing_and_null(self):
+        res = self.post({})
+        self.assertEqual(res.status_code, 400)
+        self.assertEqual(res.json(), {"name": ["This field is required."]})
+        res = self.post({"name": None})
+        self.assertEqual(res.status_code, 400)
+        self.assertEqual(res.json(), {"name": ["This field may not be null."]})
+        self.assertNothingCreated()
+
+    def test_c6_too_long_and_exact_100(self):
+        res = self.post({"name": "a" * 101})
+        self.assertEqual(res.status_code, 400)
+        self.assertEqual(
+            res.json(),
+            {"name": ["Ensure this field has no more than 100 characters."]},
+        )
+        self.assertNothingCreated()
+        res = self.post({"name": "a" * 100})
+        self.assertEqual(res.status_code, 201)
+        self.assertEqual(Organization.objects.get().name, "a" * 100)
+
+    def test_c7_trimmed(self):
+        res = self.post({"name": "  Acme  "})
+        self.assertEqual(res.status_code, 201)
+        self.assertEqual(res.json()["name"], "Acme")
+        self.assertEqual(Organization.objects.get().name, "Acme")
+
+    def test_c8_non_string(self):
+        for value in (123, True, ["a"], {"a": 1}, 1.5):
+            with self.subTest(value=value):
+                res = self.post({"name": value})
+                self.assertEqual(res.status_code, 400)
+                self.assertEqual(res.json(), {"name": ["Not a valid string."]})
+        self.assertNothingCreated()
+
+    def test_c9_unauthenticated(self):
+        res = csrf_post(csrf_client(), URL, {"name": "Acme"})
+        self.assertEqual(res.status_code, 403)
+        self.assertEqual(res.json(), {"detail": ANON_DETAIL})
+        self.assertNothingCreated()
+
+    def test_c10_missing_or_wrong_csrf(self):
+        res = self.client.post(URL, {"name": "Acme"}, format="json")
+        self.assertEqual(res.status_code, 403)
+        self.assertTrue(res.json()["detail"].startswith("CSRF Failed"))
+        res = csrf_post(self.client, URL, {"name": "Acme"}, token="wrong")
+        self.assertEqual(res.status_code, 403)
+        self.assertTrue(res.json()["detail"].startswith("CSRF Failed"))
+        self.assertNothingCreated()
+
+    def test_c11_duplicate_names_allowed(self):
+        first = self.post({"name": "Acme"})
+        second = self.post({"name": "Acme"})
+        self.assertEqual((first.status_code, second.status_code), (201, 201))
+        self.assertNotEqual(first.json()["id"], second.json()["id"])
+        self.assertEqual(Organization.objects.count(), 2)
+
+    def test_c12_atomic_no_orphan_org(self):
+        from orgs import services
+
+        with mock.patch.object(
+            services.Membership.objects, "create", side_effect=RuntimeError("boom")
+        ):
+            with self.assertRaises(RuntimeError):
+                services.create_organization(user=self.user, name="Acme")
+        self.assertEqual(Organization.objects.count(), 0)
+
+    def test_service_creates_org_and_owner(self):
+        from orgs import services
+
+        m = services.create_organization(user=self.user, name="Acme")
+        self.assertEqual(m.role, "owner")
+        self.assertEqual(m.organization.name, "Acme")
+
+    def test_unicode_and_html_verbatim(self):
+        for name in ("Café 日本語 \U0001f680", "<b>x</b> & \"q\""):
+            with self.subTest(name=name):
+                res = self.post({"name": name})
+                self.assertEqual(res.status_code, 201)
+                self.assertEqual(res.json()["name"], name)
+                self.assertTrue(Organization.objects.filter(name=name).exists())
+
+    def test_malformed_json_is_400(self):
+        self.client.get("/api/auth/csrf/")
+        token = self.client.cookies["csrftoken"].value
+        res = self.client.post(
+            URL, data="{bad", content_type="application/json", HTTP_X_CSRFTOKEN=token
+        )
+        self.assertEqual(res.status_code, 400)
+
+    def test_unsupported_methods_405(self):
+        self.client.get("/api/auth/csrf/")
+        token = self.client.cookies["csrftoken"].value
+        for method in ("put", "patch", "delete"):
+            with self.subTest(method=method):
+                res = getattr(self.client, method)(
+                    URL, {"name": "x"}, format="json", HTTP_X_CSRFTOKEN=token
+                )
+                self.assertEqual(res.status_code, 405)
