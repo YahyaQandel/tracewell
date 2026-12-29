@@ -72,3 +72,11 @@ describe('route guard (S3, AC4)', () => {
   });
 });
 
+
+describe('app root (BUG-1)', () => {
+  it('applies the design-system tw-app class to the app root', async () => {
+    const { container } = renderApp({ route: '/' });
+    await screen.findByRole('heading', { name: 'Sign in' });
+    expect(container.firstElementChild).toHaveClass('tw-app');
+  });
+});

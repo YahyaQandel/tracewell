@@ -7,11 +7,13 @@ import { HomePage } from './pages/HomePage';
 
 export function AppRoutes() {
   return (
-    <Routes>
-      <Route path="/login" element={<LoginPage />} />
-      <Route path="/" element={<RequireAuth><HomePage /></RequireAuth>} />
-      <Route path="*" element={<RequireAuth><Navigate to="/" replace /></RequireAuth>} />
-    </Routes>
+    <div className="tw-app">
+      <Routes>
+        <Route path="/login" element={<LoginPage />} />
+        <Route path="/" element={<RequireAuth><HomePage /></RequireAuth>} />
+        <Route path="*" element={<RequireAuth><Navigate to="/" replace /></RequireAuth>} />
+      </Routes>
+    </div>
   );
 }
 

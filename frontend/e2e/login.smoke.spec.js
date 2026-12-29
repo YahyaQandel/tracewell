@@ -4,7 +4,7 @@ import { test, expect } from '@playwright/test';
 const USER = { id: 1, username: 'alice', email: 'alice@example.com' };
 
 /** Mock the 4 documented auth endpoints; state lives per test. */
-async function mockApi(page) {
+async function mockApi(page, user = USER) {
   const state = { signedIn: false };
   await page.route(/fonts\.(googleapis|gstatic)\.com/, (r) => r.abort());
   await page.route('**/api/auth/**', async (route) => {
@@ -17,14 +17,14 @@ async function mockApi(page) {
     }
     if (url.pathname === '/api/auth/me/') {
       return state.signedIn
-        ? json(200, USER)
+        ? json(200, user)
         : json(403, { detail: 'Authentication credentials were not provided.' });
     }
     if (url.pathname === '/api/auth/login/' && method === 'POST') {
       const body = route.request().postDataJSON();
       if (body.username === 'alice' && body.password === 'secret') {
         state.signedIn = true;
-        return json(200, USER);
+        return json(200, user);
       }
       return json(400, { detail: 'Invalid username or password.' });
     }
@@ -79,3 +79,44 @@ test('light OS preference sets data-theme=light', async ({ browser }) => {
   await expect(page.locator('html')).toHaveAttribute('data-theme', 'light');
   await ctx.close();
 });
+
+const noScroll = (page) =>
+  page.evaluate(() => {
+    const d = document.documentElement;
+    return { h: d.scrollWidth > d.clientWidth, v: d.scrollHeight > d.clientHeight };
+  });
+
+for (const scheme of ['dark', 'light']) {
+  test(`${scheme}: body margin 0, themed background, no scroll, DS font on alert (BUG-1/2)`, async ({ browser }) => {
+    const ctx = await browser.newContext({ colorScheme: scheme, viewport: { width: 1280, height: 800 } });
+    const page = await ctx.newPage();
+    await mockApi(page);
+    await page.goto('http://localhost:5173/');
+    await expect(page.getByRole('heading', { name: 'Sign in' })).toBeVisible();
+    expect(await page.evaluate(() => getComputedStyle(document.body).margin)).toBe('0px');
+    const bg = await page.evaluate(() => getComputedStyle(document.body).backgroundColor);
+    expect(bg).not.toBe('rgba(0, 0, 0, 0)');
+    expect(await noScroll(page)).toEqual({ h: false, v: false });
+    await page.getByRole('button', { name: 'Sign in' }).click();
+    const alert = page.getByRole('alert');
+    await expect(alert).toBeVisible();
+    const font = await alert.evaluate((el) => getComputedStyle(el).fontFamily);
+    expect(font).toContain('JetBrains Mono');
+    await ctx.close();
+  });
+}
+
+for (const width of [1280, 360]) {
+  test(`long username does not overflow at ${width}px (BUG-3)`, async ({ page }) => {
+    await page.setViewportSize({ width, height: 800 });
+    await mockApi(page, { ...USER, username: 'x'.repeat(200) });
+    await page.goto('/');
+    await page.getByLabel('Username').fill('alice');
+    await page.getByLabel('Password').fill('secret');
+    await page.getByRole('button', { name: 'Sign in' }).click();
+    await expect(page.getByText('You are logged in')).toBeVisible();
+    expect((await noScroll(page)).h).toBe(false);
+    const box = await page.locator('.tw-header__actions').boundingBox();
+    expect(box.x + box.width).toBeLessThanOrEqual(width);
+  });
+}
