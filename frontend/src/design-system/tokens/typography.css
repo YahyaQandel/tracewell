@@ -1,0 +1,33 @@
+:root {
+  --tw-font-mono: 'JetBrains Mono', 'Cascadia Code', ui-monospace, Menlo, Consolas, monospace;
+  --tw-font-sans: 'Inter', -apple-system, BlinkMacSystemFont, 'Segoe UI', sans-serif;
+
+  --tw-fs-2xs: 10px;
+  --tw-fs-xs: 11px;    /* labels, badges, meta */
+  --tw-fs-sm: 12px;    /* buttons, status strip, secondary */
+  --tw-fs-base: 13px;  /* body, rows, inputs */
+  --tw-fs-md: 14px;    /* code blocks, prose */
+  --tw-fs-lg: 16px;
+  --tw-fs-xl: 18px;    /* section titles */
+  --tw-fs-2xl: 24px;   /* page titles, stat values */
+  --tw-fs-3xl: 32px;
+  --tw-fs-display: 48px; /* marketing only */
+
+  --tw-lh-tight: 1.25; /* @kind font */
+  --tw-lh-snug: 1.4; /* @kind font */
+  --tw-lh-normal: 1.5; /* @kind font */
+  --tw-lh-code: 1.6; /* @kind font */
+
+  --tw-fw-regular: 400; /* @kind font */
+  --tw-fw-medium: 500; /* @kind font */
+  --tw-fw-semibold: 600; /* @kind font */
+  --tw-fw-bold: 700; /* @kind font */
+
+  --tw-ls-tight: -0.02em; /* @kind font */
+  --tw-ls-normal: 0; /* @kind font */
+  --tw-ls-label: 0.04em; /* @kind font */
+
+  --text-ui: var(--tw-fw-regular) var(--tw-fs-base)/var(--tw-lh-normal) var(--tw-font-mono); /* @kind font */
+  --text-code: var(--tw-fw-regular) var(--tw-fs-md)/var(--tw-lh-code) var(--tw-font-mono); /* @kind font */
+  --text-prose: var(--tw-fw-regular) var(--tw-fs-md)/var(--tw-lh-normal) var(--tw-font-sans); /* @kind font */
+}

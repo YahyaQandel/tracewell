@@ -1,0 +1,101 @@
+/* Tracewell — color tokens. Dark is canonical. */
+:root {
+  /* Surfaces — layered charcoal, darkest-on-darkest */
+  --tw-bg:            #1e1e1e;  /* page / editor */
+  --tw-surface-1:     #252526;  /* cards, sidebar */
+  --tw-surface-2:     #181818;  /* sunken: code, panels */
+  --tw-surface-3:     #323233;  /* app header chrome */
+  --tw-surface-4:     #333333;  /* neutral fills */
+  --tw-overlay:       rgba(0,0,0,0.50);
+
+  /* Text */
+  --tw-fg:            #cccccc;
+  --tw-fg-muted:      #999999;
+  --tw-fg-subtle:     #6b6b6b;
+  --tw-fg-on-accent:  #ffffff;
+
+  /* Borders */
+  --tw-border:        #2b2b2b;
+  --tw-border-strong: #3c3c3c;
+  --tw-border-subtle: rgba(255,255,255,0.06);
+
+  /* Interaction */
+  --tw-hover:         #2a2d2e;
+  --tw-active:        #37373d;
+  --tw-selected:      #04395e;
+  --tw-selection:     #264f78;
+  --tw-input-bg:      #3c3c3c;
+  --tw-input-border:  #3c3c3c;
+  --tw-secondary:       #3a3d41;
+  --tw-secondary-hover: #45494e;
+
+  /* Accent — chrome, focus, links, primary actions */
+  --tw-accent:        #007acc;
+  --tw-accent-hover:  #0098ff;
+  --tw-accent-active: #0062a3;
+  --tw-accent-soft:   rgba(0,122,204,0.15);
+
+  /* Test status — the core semantic palette */
+  --tw-pass:          #4EC9B0;
+  --tw-pass-soft:     rgba(78,201,176,0.12);
+  --tw-fail:          #f48771;
+  --tw-fail-soft:     rgba(244,135,113,0.12);
+  --tw-flaky:         #dcdcaa;
+  --tw-flaky-soft:    rgba(220,220,170,0.12);
+  --tw-skip:          #6b6b6b;
+  --tw-skip-fg:       #999999;
+  --tw-skip-soft:     rgba(255,255,255,0.06);
+  --tw-running:       #75beff;
+  --tw-running-soft:  rgba(117,190,255,0.12);
+  --tw-warning:       #cca700;
+
+  /* Syntax — code, stack traces, metadata coding */
+  --tw-syn-keyword:   #569cd6;
+  --tw-syn-string:    #ce9178;
+  --tw-syn-fn:        #dcdcaa;  /* branches */
+  --tw-syn-type:      #4EC9B0;
+  --tw-syn-var:       #9cdcfe;  /* commits */
+  --tw-syn-number:    #b5cea8;
+  --tw-syn-comment:   #6A9955;
+  --tw-syn-control:   #c586c0;  /* tags */
+  --tw-syn-link:      #4fc1ff;
+
+  /* Logo mark */
+  --tw-mark-1:        #4EC9B0;
+  --tw-mark-2:        #cccccc;
+  --tw-mark-3:        #f48771;
+
+  /* Semantic aliases — prefer these in product code */
+  --surface-page:     var(--tw-bg);
+  --surface-card:     var(--tw-surface-1);
+  --surface-sunken:   var(--tw-surface-2);
+  --surface-chrome:   var(--tw-surface-3);
+  --text-body:        var(--tw-fg);
+  --text-muted:       var(--tw-fg-muted);
+  --text-subtle:      var(--tw-fg-subtle);
+  --text-link:        var(--tw-syn-link);
+  --border-default:   var(--tw-border);
+  --border-strong:    var(--tw-border-strong);
+  --status-passed:    var(--tw-pass);
+  --status-failed:    var(--tw-fail);
+  --status-flaky:     var(--tw-flaky);
+  --status-skipped:   var(--tw-skip);
+  --status-running:   var(--tw-running);
+}
+
+/* Light theme — supported, secondary. Docs, emails, printed reports. */
+[data-theme="light"] {
+  --tw-bg:#ffffff; --tw-surface-1:#f3f3f3; --tw-surface-2:#f8f8f8; --tw-surface-3:#dddddd; --tw-surface-4:#e5e5e5;
+  --tw-fg:#3b3b3b; --tw-fg-muted:#6b6b6b; --tw-fg-subtle:#999999;
+  --tw-border:#e5e5e5; --tw-border-strong:#c8c8c8; --tw-border-subtle:rgba(0,0,0,0.06);
+  --tw-hover:#e8e8e8; --tw-active:#e0e0e0; --tw-selected:#cce7ff; --tw-selection:#add6ff;
+  --tw-input-bg:#ffffff; --tw-input-border:#c8c8c8; --tw-secondary:#e5e5e5; --tw-secondary-hover:#d6d6d6;
+  --tw-accent:#0066bf; --tw-accent-hover:#005a9e; --tw-accent-active:#004d87; --tw-accent-soft:rgba(0,102,191,0.10);
+  --tw-pass:#0e8a72; --tw-pass-soft:rgba(14,138,114,0.10);
+  --tw-fail:#c4452f; --tw-fail-soft:rgba(196,69,47,0.10);
+  --tw-flaky:#8a6d00; --tw-flaky-soft:rgba(138,109,0,0.10);
+  --tw-skip:#999999; --tw-skip-fg:#6b6b6b; --tw-skip-soft:rgba(0,0,0,0.05);
+  --tw-running:#0066bf; --tw-running-soft:rgba(0,102,191,0.10);
+  --tw-syn-keyword:#0000ff; --tw-syn-string:#a31515; --tw-syn-fn:#795e26; --tw-syn-type:#267f99; --tw-syn-var:#001080; --tw-syn-number:#098658; --tw-syn-comment:#008000; --tw-syn-control:#af00db; --tw-syn-link:#0066bf;
+  --tw-mark-1:#0e8a72; --tw-mark-2:#3b3b3b; --tw-mark-3:#c4452f;
+}

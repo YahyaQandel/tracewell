@@ -1,0 +1,28 @@
+:root {
+  --tw-sp-0: 0;
+  --tw-sp-1: 2px;
+  --tw-sp-2: 4px;
+  --tw-sp-3: 6px;
+  --tw-sp-4: 8px;
+  --tw-sp-5: 12px;
+  --tw-sp-6: 16px;
+  --tw-sp-7: 20px;
+  --tw-sp-8: 24px;
+  --tw-sp-9: 32px;
+  --tw-sp-10: 40px;
+  --tw-sp-11: 48px;
+
+  --tw-radius-none: 0; /* @kind radius */
+  --tw-radius-xs: 3px;   /* badges, tags, inputs, keycaps */
+  --tw-radius-sm: 5px;   /* buttons, menu items */
+  --tw-radius-md: 6px;
+  --tw-radius-lg: 8px;   /* floating: dialogs, command palette */
+  --tw-radius-pill: 999px; /* switch track only */
+
+  --tw-h-header: 35px; /* @kind spacing */
+  --tw-h-tabs: 35px; /* @kind spacing */
+  --tw-h-statusbar: 22px; /* @kind spacing */
+  --tw-h-row: 28px; /* @kind spacing */
+  --tw-h-control: 26px; /* @kind spacing */
+  --tw-w-sidenav: 220px; /* @kind spacing */
+}

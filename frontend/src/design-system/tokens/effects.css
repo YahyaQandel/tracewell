@@ -1,0 +1,12 @@
+:root {
+  --tw-shadow-sm: 0 1px 2px rgba(0,0,0,0.20);
+  --tw-shadow-md: 0 2px 8px rgba(0,0,0,0.36);   /* menus, tooltips, toasts */
+  --tw-shadow-lg: 0 8px 24px rgba(0,0,0,0.50);  /* dialogs, palette */
+  --tw-focus-ring: 0 0 0 1px #007acc;
+
+  --tw-t-fast: 100ms; /* @kind other */
+  --tw-t-base: 200ms; /* @kind other */
+  --tw-ease-out: cubic-bezier(0.2, 0.8, 0.2, 1); /* @kind other */
+}
+@keyframes tw-blink { 0%, 49% { opacity: 1 } 50%, 100% { opacity: 0.25 } }
+@keyframes tw-spin { to { transform: rotate(360deg) } }
