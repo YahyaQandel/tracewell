@@ -1,6 +1,6 @@
 from unittest import mock
 
-from rest_framework.test import APIClient, APITestCase
+from rest_framework.test import APITestCase
 
 from accounts.tests.helpers import csrf_client, csrf_post, make_user
 from orgs.models import Membership, Organization
