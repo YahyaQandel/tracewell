@@ -45,4 +45,4 @@ There is no CORS. The frontend must be same-origin via a dev proxy (Vite on port
 
 Sessions are stored in the database; run `manage.py clearsessions` periodically (cron) to purge expired rows.
 
-Production environment variables: `DJANGO_SECRET_KEY` (required; the dev fallback is insecure), `DJANGO_DEBUG=false`, `DJANGO_SECURE_COOKIES=true` (behind HTTPS).
+Production environment variables: `DJANGO_SECRET_KEY` (required; the dev fallback is insecure), `DJANGO_DEBUG=false`, `DJANGO_SECURE_COOKIES=true` (behind HTTPS), `DJANGO_ALLOWED_HOSTS` (comma-separated hostnames, whitespace and empty entries ignored; default `localhost,127.0.0.1`).
