@@ -54,6 +54,26 @@ class CreateOrgTests(APITestCase):
         self.assertEqual(res.json(), {"name": ["This field may not be blank."]})
         self.assertNothingCreated()
 
+    def test_invisible_only_names_rejected(self):
+        for name in [
+            "\u200b",
+            "\ufeff",
+            "\u200d",
+            "\u2060",
+            " \u200b \ufeff\t",
+            "\u200b\u200d\u2060\ufeff",
+        ]:
+            with self.subTest(name=name):
+                res = self.post({"name": name})
+                self.assertEqual(res.status_code, 400)
+                self.assertEqual(res.json(), {"name": ["This field may not be blank."]})
+                self.assertNothingCreated()
+
+    def test_real_chars_with_invisible_stay_valid_verbatim(self):
+        res = self.post({"name": "Acme\u200b"})
+        self.assertEqual(res.status_code, 201)
+        self.assertEqual(Organization.objects.get().name, "Acme\u200b")
+
     def test_c5_missing_and_null(self):
         res = self.post({})
         self.assertEqual(res.status_code, 400)
