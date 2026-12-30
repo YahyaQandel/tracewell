@@ -41,6 +41,8 @@ Unauthenticated requests get 403 `{"detail":"Authentication credentials were not
 
 There is no CORS. The frontend must be same-origin via a dev proxy (Vite on port 5173 proxying `/api` to `localhost:8000`). The proxy forwards the browser `Origin`; `http://localhost:5173` and `http://127.0.0.1:5173` are in `CSRF_TRUSTED_ORIGINS`. A different dev port needs a settings change.
 
+If port 8000 is taken, run `runserver` on another port and change the Vite proxy target to match. Keep the frontend dev server on port 5173: `CSRF_TRUSTED_ORIGINS` only allows that port.
+
 ### Operations
 
 Sessions are stored in the database; run `manage.py clearsessions` periodically (cron) to purge expired rows.
