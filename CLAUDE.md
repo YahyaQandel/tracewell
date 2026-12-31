@@ -10,7 +10,7 @@ This project is built via the `ouro` plugin (`ouro:orchestrator`, `ouro:product-
 
 ## Workflow
 
-- **One git worktree per issue.** Never work on a ticket directly in the main checkout, and never share a worktree between two tickets. `git worktree add ../tracewell-<ISSUE-ID> -b <ISSUE-ID>-<slug>` — see the orchestrator's Step 0.
+- **One git worktree per issue.** Never work on a ticket directly in the main checkout, and never share a worktree between two tickets. Worktrees live inside the repo under `.worktrees/` (gitignored), never beside it: `git worktree add .worktrees/<ISSUE-ID> -b <ISSUE-ID>-<slug>` — see the orchestrator's Step 0.
 - **Branch name carries the issue ID**: `<ISSUE-ID>-<slug>`, e.g. `TW-12-runs-list`. Not a bare `feature/<slug>`.
 - **Issue status changes with the work, not after it**: set to "In Progress" (or this repo's equivalent) when work starts, and to "In Review" the moment a PR is opened — both are orchestrator steps, not an afterthought at the end.
 - **TDD, strictly.** A failing test exists before the implementation that makes it pass. No exceptions for "small" changes.
