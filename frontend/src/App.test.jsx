@@ -63,12 +63,14 @@ describe('route guard (S3, AC4)', () => {
   });
 
   it('after redirect + sign in lands on placeholder (no return-to-page)', async () => {
-    renderApp({ route: '/some/deep/page' });
+    const app = renderApp({ route: '/some/deep/page' });
     const { default: userEvent } = await import('@testing-library/user-event');
     const u = userEvent.setup();
     await u.type(await screen.findByLabelText('Username'), 'alice');
+    expect(app.pathname()).toBe('/login');
     await u.type(screen.getByLabelText('Password'), 'secret{Enter}');
     expect(await screen.findByText('You are logged in')).toBeInTheDocument();
+    expect(app.pathname()).toBe('/');
   });
 });
 

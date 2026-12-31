@@ -1,5 +1,5 @@
 // @ts-check
-import { useRef, useState } from 'react';
+import { useEffect, useRef, useState } from 'react';
 import { Navigate, useNavigate } from 'react-router-dom';
 import { useAuth } from '../auth/AuthContext';
 import { BlankSurface } from '../components/BlankSurface';
@@ -40,7 +40,16 @@ function LoginForm() {
   const usernameRefProp = /** @type {any} */ ({ ref: usernameRef });
   const passwordRefProp = /** @type {any} */ ({ ref: passwordRef });
 
-  const shown = message ?? (meUnreachable ? COPY.unreachable : null);
+  // The role=alert region mounts empty; the /me-unreachable message is set after mount
+  // so assistive tech announces it (a live region populated on first render may be skipped).
+  useEffect(() => {
+    if (meUnreachable) {
+      setMessage((m) => m ?? COPY.unreachable);
+      setCounter((c) => c + 1);
+    }
+  }, [meUnreachable]);
+
+  const shown = message;
 
   /** @param {string} text @param {{username: boolean, password: boolean}} flags */
   function fail(text, flags) {

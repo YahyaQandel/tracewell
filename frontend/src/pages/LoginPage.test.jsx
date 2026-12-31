@@ -1,4 +1,4 @@
-import { screen, waitFor } from '@testing-library/react';
+import { fireEvent, screen, waitFor } from '@testing-library/react';
 import userEvent from '@testing-library/user-event';
 import { http, HttpResponse, delay } from 'msw';
 import { server } from '../test/server';
@@ -276,5 +276,43 @@ describe('AuthProvider: stale bfcache /me re-check must not overwrite newer stat
     await delay(300);
     expect(screen.getByText('You are logged in')).toBeInTheDocument();
     expect(screen.queryByRole('heading', { name: 'Sign in' })).toBeNull();
+  });
+});
+
+describe('LoginPage: busy guard', () => {
+  it('two synchronous submits in one tick send exactly one login request', async () => {
+    server.use(http.post('/api/auth/login/', async () => {
+      calls.login++;
+      await delay(60);
+      return HttpResponse.json({ id: 1, username: 'alice', email: 'a@x.io' });
+    }));
+    await loginForm('/');
+    await user().type(username(), 'alice');
+    await user().type(password(), 'secret');
+    const form = username().closest('form');
+    fireEvent.submit(form);
+    fireEvent.submit(form);
+    await screen.findByText('You are logged in');
+    expect(calls.login).toBe(1);
+  });
+});
+
+describe('LoginPage: unreachable /me message is announced', () => {
+  it('the role=alert region is mounted empty, then receives the message', async () => {
+    server.use(http.get('/api/auth/me/', () => HttpResponse.error()));
+    /** @type {MutationRecord[]} */
+    const records = [];
+    const obs = new MutationObserver((r) => records.push(...r));
+    obs.observe(document.body, { childList: true, subtree: true });
+    renderApp({ route: '/login' });
+    await screen.findByText(UNREACH);
+    await new Promise((r) => setTimeout(r, 0));
+    obs.disconnect();
+    const alert = screen.getByRole('alert');
+    const isAlertTree = (n) => n.nodeType === 1 && (n === alert || n.contains(alert));
+    const insertedAt = records.findIndex((r) => [...r.addedNodes].some(isAlertTree));
+    const filledAt = records.findIndex((r) => r.target === alert && r.addedNodes.length > 0);
+    expect(insertedAt).toBeGreaterThanOrEqual(0);
+    expect(filledAt).toBeGreaterThan(insertedAt);
   });
 });
