@@ -14,3 +14,5 @@ build/
 *.egg-info/
 media/
 Playwright reporting tool branding.zip
+playwright-report/
+test-results/

@@ -4,7 +4,21 @@ A Playwright test-reporting dashboard. CI uploads run results — pass/fail outc
 
 ## Status
 
-Backend (Django + DRF) has session auth and organizations (create, list). Not built yet: CLI, frontend, infra. See [GitHub Issues](https://github.com/YahyaQandel/tracewell/issues) and the [project board](https://github.com/users/YahyaQandel/projects/6) for what's planned.
+Backend (Django + DRF) has session auth and organizations (create, list). A React/Vite frontend exists in `frontend/`: login screen, post-login placeholder page, sign-out and a route guard, built against that session-auth API. Not built yet: CLI, infra, and organization/project screens. See [GitHub Issues](https://github.com/YahyaQandel/tracewell/issues) and the [project board](https://github.com/users/YahyaQandel/projects/6) for what's planned.
+
+## Frontend
+
+```bash
+cd frontend
+npm install
+npm run dev        # http://localhost:5173, proxies /api to http://localhost:8000
+npm test -- --run  # vitest (API mocked with MSW)
+npm run typecheck
+npm run build
+npm run test:e2e   # Playwright, mocked API; first run: npx playwright install chromium
+```
+
+The dev server proxies `/api` to `http://localhost:8000` (see `frontend/vite.config.js`). If port 8000 is taken, change the proxy `target` there. Tests and e2e run against a mocked API, so no backend is needed.
 
 ## Development
 
