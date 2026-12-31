@@ -39,9 +39,9 @@ Unauthenticated requests get 403 `{"detail":"Authentication credentials were not
 
 ### Frontend proxy and CSRF (for TW-52)
 
-There is no CORS. The frontend must be same-origin via a dev proxy (Vite on port 5173 proxying `/api` to `localhost:8000`). The proxy forwards the browser `Origin`; `http://localhost:5173` and `http://127.0.0.1:5173` are in `CSRF_TRUSTED_ORIGINS`. A different dev port needs a settings change.
+There is no CORS. The frontend must be same-origin via a dev proxy (Vite on port 5173 proxying `/api` to `localhost:8000`). The proxy forwards the browser `Origin`; `http://localhost:5173` and `http://127.0.0.1:5173` are in `CSRF_TRUSTED_ORIGINS`. A different dev port needs `DJANGO_CSRF_TRUSTED_ORIGINS`.
 
-If port 8000 is taken, run `runserver` on another port and change the Vite proxy target to match. Keep the frontend dev server on port 5173: `CSRF_TRUSTED_ORIGINS` only allows that port.
+If port 8000 is taken, run `runserver` on another port and change the Vite proxy target to match. Keep the frontend dev server on port 5173: `CSRF_TRUSTED_ORIGINS` only allows that port unless `DJANGO_CSRF_TRUSTED_ORIGINS` is set.
 
 ### Trailing slashes
 
@@ -55,4 +55,4 @@ Strings containing lone surrogates (JSON `"\ud800"`) are rejected, since SQLite 
 
 Sessions are stored in the database; run `manage.py clearsessions` periodically (cron) to purge expired rows.
 
-Production environment variables: `DJANGO_SECRET_KEY` (required; the dev fallback is insecure), `DJANGO_DEBUG=false`, `DJANGO_SECURE_COOKIES=true` (behind HTTPS), `DJANGO_ALLOWED_HOSTS` (comma-separated hostnames, whitespace and empty entries ignored; default `localhost,127.0.0.1`).
+Production environment variables: `DJANGO_SECRET_KEY` (required; the dev fallback is insecure), `DJANGO_DEBUG=false`, `DJANGO_SECURE_COOKIES=true` (behind HTTPS), `DJANGO_ALLOWED_HOSTS` (comma-separated hostnames, whitespace and empty entries ignored; default `localhost,127.0.0.1`), `DJANGO_CSRF_TRUSTED_ORIGINS` (comma-separated full origins such as `https://app.example.com`; default `http://localhost:5173,http://127.0.0.1:5173`; set it to the public origin in production), `DJANGO_TRUST_PROXY_SSL_HEADER=true` (opt-in, sets `SECURE_PROXY_SSL_HEADER` to `X-Forwarded-Proto: https`; enable only behind a proxy that overwrites that header).

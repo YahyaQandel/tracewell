@@ -13,6 +13,20 @@ def env_list(name, default):
     return [item.strip() for item in raw.split(",") if item.strip()]
 
 
+def csrf_trusted_origins():
+    # Default: Vite dev server proxy forwards the browser Origin.
+    return env_list(
+        "DJANGO_CSRF_TRUSTED_ORIGINS", "http://localhost:5173,http://127.0.0.1:5173"
+    )
+
+
+def proxy_ssl_header():
+    """Opt-in: trust X-Forwarded-Proto only when behind a proxy that sets it."""
+    if env_bool("DJANGO_TRUST_PROXY_SSL_HEADER", False):
+        return ("HTTP_X_FORWARDED_PROTO", "https")
+    return None
+
+
 # Dev-only fallbacks: set DJANGO_SECRET_KEY / DJANGO_DEBUG in production.
 SECRET_KEY = os.environ.get("DJANGO_SECRET_KEY", "dev-insecure-key-change-me")
 DEBUG = env_bool("DJANGO_DEBUG", True)
@@ -66,8 +80,8 @@ REST_FRAMEWORK = {
     "DEFAULT_PAGINATION_CLASS": None,
 }
 
-# Vite dev server proxy forwards the browser Origin.
-CSRF_TRUSTED_ORIGINS = ["http://localhost:5173", "http://127.0.0.1:5173"]
+CSRF_TRUSTED_ORIGINS = csrf_trusted_origins()
+SECURE_PROXY_SSL_HEADER = proxy_ssl_header()
 CSRF_COOKIE_HTTPONLY = False
 CSRF_COOKIE_SAMESITE = "Lax"
 SESSION_COOKIE_HTTPONLY = True
