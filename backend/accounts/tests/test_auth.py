@@ -45,6 +45,16 @@ class LoginTests(APITestCase):
         self.assertEqual(res.json(), {"detail": BAD_CREDS})
         self.assertNotIn("sessionid", res.cookies)
 
+    def test_a3_failed_login_ends_existing_session(self):
+        make_user("bob")
+        client = csrf_client()
+        self.assertEqual(login(client).status_code, 200)
+        self.assertEqual(client.get("/api/auth/me/").status_code, 200)
+        res = login(client, username="bob", password="wrong")
+        self.assertEqual(res.status_code, 400)
+        self.assertEqual(res.json(), {"detail": BAD_CREDS})
+        self.assertEqual(client.get("/api/auth/me/").status_code, 403)
+
     def test_a3_unknown_user(self):
         res = login(csrf_client(), username="nobody")
         self.assertEqual(res.status_code, 400)

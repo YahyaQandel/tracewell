@@ -50,6 +50,7 @@ class LoginView(APIView):
             )
         user = authenticate(request, username=username, password=password)
         if user is None:
+            logout(request)  # a failed login must not leave a previous session active
             return Response(
                 {"detail": "Invalid username or password."},
                 status=status.HTTP_400_BAD_REQUEST,
