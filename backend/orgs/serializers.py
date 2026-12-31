@@ -5,9 +5,23 @@ from rest_framework import serializers
 from .models import Membership, Organization
 
 
+INVISIBLE_CHARS = frozenset("\u3164\u2800\ufe0f\u115f\u1160\uffa0")
+# Cf format, Cc control, Mn/Me combining marks, Co private use, Cn unassigned.
+INVISIBLE_CATEGORIES = frozenset({"Cf", "Cc", "Mn", "Me", "Co", "Cn"})
+
+
+def is_invisible(char):
+    return (
+        char.isspace()
+        or char in INVISIBLE_CHARS
+        or unicodedata.category(char) in INVISIBLE_CATEGORIES
+    )
+
+
 class StrictTrimmedCharField(serializers.CharField):
     """CharField that rejects non-strings instead of coercing them, and treats
-    names made only of whitespace/control/format characters as blank."""
+    names made only of whitespace, control/format, combining-mark, private-use,
+    unassigned and known blank-glyph characters as blank."""
 
     def to_internal_value(self, data):
         if not isinstance(data, str):
@@ -17,7 +31,7 @@ class StrictTrimmedCharField(serializers.CharField):
         except UnicodeEncodeError:  # lone surrogate: SQLite would raise a 500
             self.fail("invalid")
         value = super().to_internal_value(data)
-        if all(c.isspace() or unicodedata.category(c) in ("Cf", "Cc") for c in value):
+        if all(is_invisible(c) for c in value):
             self.fail("blank")
         return value
 

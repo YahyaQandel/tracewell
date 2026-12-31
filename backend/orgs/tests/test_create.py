@@ -62,6 +62,18 @@ class CreateOrgTests(APITestCase):
             "\u2060",
             " \u200b \ufeff\t",
             "\u200b\u200d\u2060\ufeff",
+            "\u3164",
+            "\u2800",
+            "\ufe0f",
+            "\u115f",
+            "\u1160",
+            "\uffa0",
+            "\u0301",  # Mn combining acute
+            "\u20dd",  # Me combining enclosing circle
+            "\ue000",  # Co private use
+            "\U0010fffd",  # Co supplementary private use
+            "\u0378",  # Cn unassigned
+            " \u3164\u2800\u0301\ue000 ",
         ]:
             with self.subTest(name=name):
                 res = self.post({"name": name})
@@ -73,6 +85,15 @@ class CreateOrgTests(APITestCase):
         res = self.post({"name": "Acme\u200b"})
         self.assertEqual(res.status_code, 201)
         self.assertEqual(Organization.objects.get().name, "Acme\u200b")
+
+    def test_real_chars_with_new_invisible_kinds_stay_valid_verbatim(self):
+        # Combining mark after a real letter is legitimate ("e" + U+0301).
+        for name in ["Acme\u3164", "e\u0301", "\u2800Acme"]:
+            with self.subTest(name=name):
+                Organization.objects.all().delete()
+                res = self.post({"name": name})
+                self.assertEqual(res.status_code, 201)
+                self.assertEqual(Organization.objects.get().name, name)
 
     def test_lone_surrogate_name_rejected_as_invalid_string(self):
         self.client.get("/api/auth/csrf/")
