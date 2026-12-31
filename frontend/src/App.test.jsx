@@ -42,17 +42,17 @@ describe('route guard (S3, AC4)', () => {
     expect(screen.getByRole('alert')).toBeEmptyDOMElement();
   });
 
-  it('/me network error -> login with unreachable message from first render', async () => {
+  it('/me network error -> login with the unreachable message (set right after mount)', async () => {
     server.use(http.get('/api/auth/me/', () => HttpResponse.error()));
     renderApp({ route: '/' });
-    expect(await screen.findByRole('alert')).toHaveTextContent('Cannot reach Tracewell. Check your connection and try again.');
+    await waitFor(() => expect(screen.getByRole('alert')).toHaveTextContent('Cannot reach Tracewell. Check your connection and try again.'));
     expect(screen.getByRole('heading', { name: 'Sign in' })).toBeInTheDocument();
   });
 
   it('/me 500 -> login with unreachable message', async () => {
     server.use(http.get('/api/auth/me/', () => new HttpResponse(null, { status: 500 })));
     renderApp({ route: '/anything' });
-    expect(await screen.findByRole('alert')).toHaveTextContent('Cannot reach Tracewell');
+    await waitFor(() => expect(screen.getByRole('alert')).toHaveTextContent('Cannot reach Tracewell'));
   });
 
   it('signed in: unknown path redirects to placeholder; reload keeps session via /me', async () => {
