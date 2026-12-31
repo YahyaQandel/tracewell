@@ -6,8 +6,9 @@ from .models import Membership, Organization
 
 
 INVISIBLE_CHARS = frozenset("\u3164\u2800\ufe0f\u115f\u1160\uffa0")
-# Cf format, Cc control, Mn/Me combining marks, Co private use, Cn unassigned.
-INVISIBLE_CATEGORIES = frozenset({"Cf", "Cc", "Mn", "Me", "Co", "Cn"})
+# Cf format, Cc control, Mn/Me combining marks, Co private use. Cn (unassigned)
+# is excluded: it depends on the Python/Unicode version.
+INVISIBLE_CATEGORIES = frozenset({"Cf", "Cc", "Mn", "Me", "Co"})
 
 
 def is_invisible(char):
@@ -20,8 +21,8 @@ def is_invisible(char):
 
 class StrictTrimmedCharField(serializers.CharField):
     """CharField that rejects non-strings instead of coercing them, and treats
-    names made only of whitespace, control/format, combining-mark, private-use,
-    unassigned and known blank-glyph characters as blank."""
+    names made only of whitespace, control/format, combining-mark, private-use
+    and known blank-glyph characters as blank."""
 
     def to_internal_value(self, data):
         if not isinstance(data, str):

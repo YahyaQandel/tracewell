@@ -72,7 +72,6 @@ class CreateOrgTests(APITestCase):
             "\u20dd",  # Me combining enclosing circle
             "\ue000",  # Co private use
             "\U0010fffd",  # Co supplementary private use
-            "\u0378",  # Cn unassigned
             " \u3164\u2800\u0301\ue000 ",
         ]:
             with self.subTest(name=name):
@@ -88,7 +87,7 @@ class CreateOrgTests(APITestCase):
 
     def test_real_chars_with_new_invisible_kinds_stay_valid_verbatim(self):
         # Combining mark after a real letter is legitimate ("e" + U+0301).
-        for name in ["Acme\u3164", "e\u0301", "\u2800Acme"]:
+        for name in ["Acme\u3164", "e\u0301", "\u2800Acme", "\u0378"]:
             with self.subTest(name=name):
                 Organization.objects.all().delete()
                 res = self.post({"name": name})
