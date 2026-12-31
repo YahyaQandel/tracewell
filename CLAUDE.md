@@ -27,12 +27,12 @@ This project is built via the `ouro` plugin (`ouro:orchestrator`, `ouro:product-
 
 ## Running tests
 
-`[project.stack].test_command` in `pipeline.toml` is the full suite. Per app:
+`[project.stack].test_command` in `pipeline.toml` is the full suite. Per app, from the repo root:
 
 ```bash
-cd backend && python manage.py test          # Django + DRF
-cd frontend && npm test -- --run             # vitest
-cd frontend && npm run typecheck             # tsc --noEmit
+(cd backend && python manage.py test)        # Django + DRF
+(cd frontend && npm test -- --run)           # vitest
+(cd frontend && npm run typecheck)           # tsc --noEmit
 ```
 
 There is no CI workflow yet; run the suite locally before every commit.

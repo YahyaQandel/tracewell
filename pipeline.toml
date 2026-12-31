@@ -51,7 +51,7 @@ next_number = 4
 [project.stack]
 backend = "Django + Django REST Framework, SQLite for dev, local filesystem storage for run attachments (traces/screenshots/videos)"
 frontend = "React (JSX via Vite), reusing the Tracewell design-system components as-is"
-test_command = "cd backend && python manage.py test; cd frontend && npm test -- --run"
+test_command = "(cd backend && python manage.py test) && (cd frontend && npm test -- --run)"
 run_command = "cd backend && python manage.py runserver 8000 & cd frontend && npm run dev -- --port 5173"
 
 # A design-system project (e.g. Claude Design) the @uxdesigner agent composes
