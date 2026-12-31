@@ -7,3 +7,14 @@ describe('vite config (AC5a same-origin proxy)', () => {
     expect(proxy.changeOrigin).not.toBe(true);
   });
 });
+
+describe('package.json', () => {
+  it('keeps build tooling (vite, @vitejs/plugin-react) in devDependencies, not dependencies', async () => {
+    const { readFileSync } = await import('node:fs');
+    const pkg = JSON.parse(readFileSync('package.json', 'utf8'));
+    expect(pkg.devDependencies).toHaveProperty('vite');
+    expect(pkg.devDependencies).toHaveProperty('@vitejs/plugin-react');
+    expect(pkg.dependencies).not.toHaveProperty('vite');
+    expect(pkg.dependencies).not.toHaveProperty('@vitejs/plugin-react');
+  });
+});
