@@ -19,9 +19,23 @@ def is_invisible(char):
     )
 
 
+# Cf characters that are part of visible graphemes, so never end-stripped:
+# emoji tag sequence characters (subdivision flags such as Scotland) and
+# prepended concatenation marks (Arabic number signs etc.). A name made only of
+# these is still blank: blank detection uses is_invisible, not is_strippable.
+KEEP_AT_ENDS = frozenset(
+    {chr(c) for c in range(0xE0020, 0xE0080)}
+    | {chr(c) for c in (*range(0x0600, 0x0606), 0x06DD, 0x08E2, 0x110BD, 0x110CD)}
+)
+
+
 def is_strippable(char):
     # Combining marks stay: a trailing mark can belong to the last real letter.
-    return is_invisible(char) and unicodedata.category(char) not in {"Mn", "Me"}
+    return (
+        is_invisible(char)
+        and unicodedata.category(char) not in {"Mn", "Me"}
+        and char not in KEEP_AT_ENDS
+    )
 
 
 class StrictTrimmedCharField(serializers.CharField):

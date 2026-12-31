@@ -89,6 +89,37 @@ class CreateOrgTests(APITestCase):
                 self.assertEqual(res.json()["name"], "Acme")
                 self.assertEqual(Organization.objects.get().name, "Acme")
 
+    def test_tag_sequence_flags_and_prepended_marks_at_the_end_stay_verbatim(self):
+        def tags(word):
+            return "".join(chr(0xE0000 + ord(c)) for c in word) + "\U000e007f"
+
+        for name in [
+            "Team \U0001f3f4" + tags("gbsct"),  # Scotland
+            "Team \U0001f3f4" + tags("gbeng"),  # England
+            "Team \U0001f3f4" + tags("gbwls"),  # Wales
+            "a\u0600",
+            "a\u0605",
+            "a\u06dd",
+            "a\u08e2",
+            "a\U000110bd",
+            "a\U000110cd",
+            "\u0600" + "1",
+        ]:
+            with self.subTest(name=name):
+                Organization.objects.all().delete()
+                res = self.post({"name": name})
+                self.assertEqual(res.status_code, 201)
+                self.assertEqual(res.json()["name"], name)
+                self.assertEqual(Organization.objects.get().name, name)
+
+    def test_only_tag_chars_or_prepended_marks_is_still_blank(self):
+        for name in ["\U000e0067\U000e007f", "\u0600", "\u0600\u06dd", " \U000e007f "]:
+            with self.subTest(name=name):
+                res = self.post({"name": name})
+                self.assertEqual(res.status_code, 400)
+                self.assertEqual(res.json(), {"name": ["This field may not be blank."]})
+                self.assertNothingCreated()
+
     def test_interior_invisible_chars_stay_verbatim(self):
         Organization.objects.all().delete()
         res = self.post({"name": "Ac\u200bme"})
