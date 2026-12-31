@@ -1,9 +1,10 @@
 import os
 from unittest import mock
 
+from django.core.exceptions import ImproperlyConfigured
 from django.test import SimpleTestCase
 
-from config.settings import csrf_trusted_origins, env_list, proxy_ssl_header
+from config.settings import csrf_trusted_origins, env_list, get_secret_key, proxy_ssl_header
 
 
 class EnvListTests(SimpleTestCase):
@@ -53,3 +54,25 @@ class ProxySslHeaderTests(SimpleTestCase):
         from django.conf import settings
 
         self.assertEqual(settings.SECURE_PROXY_SSL_HEADER, proxy_ssl_header())
+
+
+class SecretKeyTests(SimpleTestCase):
+    def test_missing_key_in_production_raises(self):
+        with mock.patch.dict(os.environ, clear=False):
+            os.environ.pop("DJANGO_SECRET_KEY", None)
+            with self.assertRaises(ImproperlyConfigured):
+                get_secret_key(debug=False)
+
+    def test_empty_key_in_production_raises(self):
+        with mock.patch.dict(os.environ, {"DJANGO_SECRET_KEY": ""}):
+            with self.assertRaises(ImproperlyConfigured):
+                get_secret_key(debug=False)
+
+    def test_missing_key_in_debug_uses_dev_fallback(self):
+        with mock.patch.dict(os.environ, clear=False):
+            os.environ.pop("DJANGO_SECRET_KEY", None)
+            self.assertEqual(get_secret_key(debug=True), "dev-insecure-key-change-me")
+
+    def test_set_key_is_used_in_production(self):
+        with mock.patch.dict(os.environ, {"DJANGO_SECRET_KEY": "real-secret"}):
+            self.assertEqual(get_secret_key(debug=False), "real-secret")

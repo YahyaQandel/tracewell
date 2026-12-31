@@ -1,6 +1,8 @@
 import os
 from pathlib import Path
 
+from django.core.exceptions import ImproperlyConfigured
+
 BASE_DIR = Path(__file__).resolve().parent.parent
 
 
@@ -27,9 +29,18 @@ def proxy_ssl_header():
     return None
 
 
-# Dev-only fallbacks: set DJANGO_SECRET_KEY / DJANGO_DEBUG in production.
-SECRET_KEY = os.environ.get("DJANGO_SECRET_KEY", "dev-insecure-key-change-me")
+def get_secret_key(debug):
+    key = os.environ.get("DJANGO_SECRET_KEY")
+    if key:
+        return key
+    if debug:
+        return "dev-insecure-key-change-me"
+    raise ImproperlyConfigured("DJANGO_SECRET_KEY must be set when DJANGO_DEBUG is false.")
+
+
+# Dev-only fallbacks: set DJANGO_DEBUG=false and DJANGO_SECRET_KEY in production.
 DEBUG = env_bool("DJANGO_DEBUG", True)
+SECRET_KEY = get_secret_key(DEBUG)
 ALLOWED_HOSTS = env_list("DJANGO_ALLOWED_HOSTS", "localhost,127.0.0.1")
 
 INSTALLED_APPS = [
