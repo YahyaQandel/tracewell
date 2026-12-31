@@ -81,6 +81,14 @@ class LoginTests(APITestCase):
                 self.assertEqual(res.status_code, 400)
                 self.assertEqual(res.json(), {"detail": MISSING})
 
+    def test_a4_missing_field_while_logged_in_keeps_session(self):
+        client = csrf_client()
+        self.assertEqual(login(client).status_code, 200)
+        res = csrf_post(client, "/api/auth/login/", {"username": "alice"})
+        self.assertEqual(res.status_code, 400)
+        self.assertEqual(res.json(), {"detail": MISSING})
+        self.assertEqual(client.get("/api/auth/me/").status_code, 200)
+
     def test_a4_non_string_fields(self):
         for body in (
             {"username": 1, "password": PASSWORD},

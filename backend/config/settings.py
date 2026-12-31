@@ -22,6 +22,14 @@ def csrf_trusted_origins():
     )
 
 
+def allowed_hosts():
+    return env_list("DJANGO_ALLOWED_HOSTS", "localhost,127.0.0.1")
+
+
+def secure_cookies():
+    return env_bool("DJANGO_SECURE_COOKIES", False)
+
+
 def proxy_ssl_header():
     """Opt-in: trust X-Forwarded-Proto only when behind a proxy that sets it."""
     if env_bool("DJANGO_TRUST_PROXY_SSL_HEADER", False):
@@ -41,7 +49,7 @@ def get_secret_key(debug):
 # Dev-only fallbacks: set DJANGO_DEBUG=false and DJANGO_SECRET_KEY in production.
 DEBUG = env_bool("DJANGO_DEBUG", True)
 SECRET_KEY = get_secret_key(DEBUG)
-ALLOWED_HOSTS = env_list("DJANGO_ALLOWED_HOSTS", "localhost,127.0.0.1")
+ALLOWED_HOSTS = allowed_hosts()
 
 INSTALLED_APPS = [
     "django.contrib.auth",
@@ -97,6 +105,6 @@ CSRF_COOKIE_HTTPONLY = False
 CSRF_COOKIE_SAMESITE = "Lax"
 SESSION_COOKIE_HTTPONLY = True
 SESSION_COOKIE_SAMESITE = "Lax"
-_secure = env_bool("DJANGO_SECURE_COOKIES", False)
+_secure = secure_cookies()
 CSRF_COOKIE_SECURE = _secure
 SESSION_COOKIE_SECURE = _secure

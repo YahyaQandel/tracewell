@@ -4,7 +4,7 @@ from unittest import mock
 from django.core.exceptions import ImproperlyConfigured
 from django.test import SimpleTestCase
 
-from config.settings import csrf_trusted_origins, env_list, get_secret_key, proxy_ssl_header
+from config.settings import allowed_hosts, csrf_trusted_origins, env_list, get_secret_key, proxy_ssl_header, secure_cookies
 
 
 class EnvListTests(SimpleTestCase):
@@ -34,6 +34,44 @@ class CsrfTrustedOriginsTests(SimpleTestCase):
             self.assertEqual(
                 csrf_trusted_origins(), ["https://a.example", "https://b.example"]
             )
+
+
+class AllowedHostsTests(SimpleTestCase):
+    def test_default_is_localhost_pair(self):
+        with mock.patch.dict(os.environ, clear=False):
+            os.environ.pop("DJANGO_ALLOWED_HOSTS", None)
+            self.assertEqual(allowed_hosts(), ["localhost", "127.0.0.1"])
+
+    def test_env_overrides(self):
+        with mock.patch.dict(os.environ, {"DJANGO_ALLOWED_HOSTS": "a.example, b.example"}):
+            self.assertEqual(allowed_hosts(), ["a.example", "b.example"])
+
+
+class SecureCookiesTests(SimpleTestCase):
+    def test_off_by_default(self):
+        with mock.patch.dict(os.environ, clear=False):
+            os.environ.pop("DJANGO_SECURE_COOKIES", None)
+            self.assertIs(secure_cookies(), False)
+
+    def test_on_for_truthy_values(self):
+        for value in ["1", "true", "True", "yes", "on"]:
+            with self.subTest(value=value), mock.patch.dict(
+                os.environ, {"DJANGO_SECURE_COOKIES": value}
+            ):
+                self.assertIs(secure_cookies(), True)
+
+    def test_off_for_falsy_values(self):
+        for value in ["0", "false", "no", "off", ""]:
+            with self.subTest(value=value), mock.patch.dict(
+                os.environ, {"DJANGO_SECURE_COOKIES": value}
+            ):
+                self.assertIs(secure_cookies(), False)
+
+    def test_both_cookie_settings_follow_the_helper_at_import(self):
+        from django.conf import settings
+
+        self.assertEqual(settings.CSRF_COOKIE_SECURE, secure_cookies())
+        self.assertEqual(settings.SESSION_COOKIE_SECURE, secure_cookies())
 
 
 class ProxySslHeaderTests(SimpleTestCase):
