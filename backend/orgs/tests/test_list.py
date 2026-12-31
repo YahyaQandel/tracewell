@@ -74,8 +74,27 @@ class ListOrgTests(APITestCase):
         self.assertEqual(len(one), len(five))
 
     def test_l7_tie_break_by_membership_id(self):
+        # Equal created_at; membership ids are in reverse order of org ids and
+        # org names, so ordering by org id/name/insertion of orgs gives the
+        # wrong answer.
         at = timezone.now()
-        orgs = [join(self.user, f"Org{i}", at=at) for i in range(3)]
-        expected = [o.id for o, m in sorted(orgs, key=lambda pair: pair[1].id)]
-        ids = [o["id"] for o in self.client.get(URL).json()]
-        self.assertEqual(ids, expected)
+        orgs = {n: Organization.objects.create(name=n) for n in ["C", "B", "A"]}
+        memberships = []
+        for name in ["A", "B", "C"]:
+            m = Membership.objects.create(
+                user=self.user, organization=orgs[name], role="owner"
+            )
+            Membership.objects.filter(pk=m.pk).update(created_at=at)
+            memberships.append(m)
+        expected = [m.organization_id for m in sorted(memberships, key=lambda m: m.id)]
+        with CaptureQueriesContext(connection) as ctx:
+            res = self.client.get(URL)
+        self.assertEqual([o["id"] for o in res.json()], expected)
+        # SQLite row order for ties is a planner accident, so the data
+        # assertion alone cannot prove the tie-break; assert the SQL too.
+        order_by = [q["sql"] for q in ctx if "orgs_membership" in q["sql"]][0]
+        order_by = order_by[order_by.index("ORDER BY"):]
+        self.assertRegex(
+            order_by,
+            r'ORDER BY "orgs_membership"\."created_at" ASC, "orgs_membership"\."id" ASC',
+        )
