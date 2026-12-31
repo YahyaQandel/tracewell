@@ -19,10 +19,17 @@ def is_invisible(char):
     )
 
 
+def is_strippable(char):
+    # Combining marks stay: a trailing mark can belong to the last real letter.
+    return is_invisible(char) and unicodedata.category(char) not in {"Mn", "Me"}
+
+
 class StrictTrimmedCharField(serializers.CharField):
-    """CharField that rejects non-strings instead of coercing them, and treats
-    names made only of whitespace, control/format, combining-mark, private-use
-    and known blank-glyph characters as blank."""
+    """CharField that rejects non-strings instead of coercing them. Names made
+    only of whitespace, control/format, combining-mark, private-use and known
+    blank-glyph characters are blank. Invisible characters at either end are
+    stripped (combining marks excepted, they may belong to the last letter);
+    interior ones are kept."""
 
     def to_internal_value(self, data):
         if not isinstance(data, str):
@@ -30,7 +37,13 @@ class StrictTrimmedCharField(serializers.CharField):
         value = super().to_internal_value(data)
         if all(is_invisible(c) for c in value):
             self.fail("blank")
-        return value
+        end = len(value)
+        while end and is_strippable(value[end - 1]):
+            end -= 1
+        start = 0
+        while start < end and is_strippable(value[start]):
+            start += 1
+        return value[start:end]
 
 
 class OrganizationCreateSerializer(serializers.Serializer):

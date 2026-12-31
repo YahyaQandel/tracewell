@@ -49,7 +49,9 @@ All API paths end in `/` (`/api/orgs/`, `/api/auth/login/`). `APPEND_SLASH` is `
 
 ### Non-UTF-8 strings
 
-Strings containing lone surrogates (JSON `"\ud800"`) are rejected, since SQLite cannot store them: login returns the usual 400 `{"detail": "Username and password are required."}`, and an organization name returns 400 `{"name": ["Not a valid string."]}`.
+Strings containing lone surrogates (JSON `"\ud800"`) are rejected, since SQLite cannot store them: login returns the usual 400 `{"detail": "Username and password are required."}`, and an organization name returns 400 `{"name": ["Surrogate characters are not allowed: U+D800."]}` (DRF's `ProhibitSurrogateCharactersValidator`).
+
+Organization names are stripped of whitespace and of invisible characters (zero-width, format, control, private-use, blank glyphs such as U+3164) at both ends, so `"\u200bAcme\u200b"` is stored as `Acme`; invisible characters inside the name are kept verbatim. Trailing combining marks are kept. A name with nothing visible is 400 `{"name": ["This field may not be blank."]}`.
 
 ### Operations
 

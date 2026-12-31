@@ -80,21 +80,35 @@ class CreateOrgTests(APITestCase):
                 self.assertEqual(res.json(), {"name": ["This field may not be blank."]})
                 self.assertNothingCreated()
 
-    def test_real_chars_with_invisible_stay_valid_verbatim(self):
-        res = self.post({"name": "Acme\u200b"})
-        self.assertEqual(res.status_code, 201)
-        self.assertEqual(Organization.objects.get().name, "Acme\u200b")
+    def test_invisible_chars_at_the_ends_are_stripped(self):
+        for raw in ["\u200bAcme\u200b", "Acme\u200b", "\u2800Acme", "Acme\u3164", " \u200b Acme \ufeff "]:
+            with self.subTest(raw=raw):
+                Organization.objects.all().delete()
+                res = self.post({"name": raw})
+                self.assertEqual(res.status_code, 201)
+                self.assertEqual(res.json()["name"], "Acme")
+                self.assertEqual(Organization.objects.get().name, "Acme")
 
-    def test_real_chars_with_new_invisible_kinds_stay_valid_verbatim(self):
+    def test_interior_invisible_chars_stay_verbatim(self):
+        Organization.objects.all().delete()
+        res = self.post({"name": "Ac\u200bme"})
+        self.assertEqual(res.status_code, 201)
+        self.assertEqual(Organization.objects.get().name, "Ac\u200bme")
+
+    def test_trailing_combining_mark_and_unassigned_stay_valid_verbatim(self):
         # Combining mark after a real letter is legitimate ("e" + U+0301).
-        for name in ["Acme\u3164", "e\u0301", "\u2800Acme", "\u0378"]:
+        for name in ["e\u0301", "\u0378"]:
             with self.subTest(name=name):
                 Organization.objects.all().delete()
                 res = self.post({"name": name})
                 self.assertEqual(res.status_code, 201)
                 self.assertEqual(Organization.objects.get().name, name)
 
-    def test_lone_surrogate_name_rejected_as_invalid_string(self):
+    def test_length_counted_after_stripping_invisible(self):
+        res = self.post({"name": "\u200b" + "a" * 100 + "\u200b"})
+        self.assertEqual(res.status_code, 201)
+
+    def test_lone_surrogate_name_rejected_by_drf_validator(self):
         self.client.get("/api/auth/csrf/")
         for raw, code in [
             (b'{"name":"\\ud800"}', "D800"),
