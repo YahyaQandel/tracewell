@@ -96,7 +96,10 @@ class CreateOrgTests(APITestCase):
 
     def test_lone_surrogate_name_rejected_as_invalid_string(self):
         self.client.get("/api/auth/csrf/")
-        for raw in [b'{"name":"\\ud800"}', b'{"name":"Acme\\udfff"}']:
+        for raw, code in [
+            (b'{"name":"\\ud800"}', "D800"),
+            (b'{"name":"Acme\\udfff"}', "DFFF"),
+        ]:
             with self.subTest(raw=raw):
                 res = self.client.generic(
                     "POST",
@@ -106,7 +109,10 @@ class CreateOrgTests(APITestCase):
                     HTTP_X_CSRFTOKEN=self.client.cookies["csrftoken"].value,
                 )
                 self.assertEqual(res.status_code, 400)
-                self.assertEqual(res.json(), {"name": ["Not a valid string."]})
+                self.assertEqual(
+                    res.json(),
+                    {"name": [f"Surrogate characters are not allowed: U+{code}."]},
+                )
                 self.assertNothingCreated()
 
     def test_c5_missing_and_null(self):

@@ -27,10 +27,6 @@ class StrictTrimmedCharField(serializers.CharField):
     def to_internal_value(self, data):
         if not isinstance(data, str):
             self.fail("invalid")
-        try:
-            data.encode("utf-8")
-        except UnicodeEncodeError:  # lone surrogate: SQLite would raise a 500
-            self.fail("invalid")
         value = super().to_internal_value(data)
         if all(is_invisible(c) for c in value):
             self.fail("blank")
