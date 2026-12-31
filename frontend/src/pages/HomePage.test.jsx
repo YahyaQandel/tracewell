@@ -42,6 +42,15 @@ describe('HomePage placeholder + sign out (S4)', () => {
     expect(await screen.findByRole('heading', { name: 'Sign in' })).toBeInTheDocument();
   });
 
+  it('logout 403 CSRF Failed keeps the session: stays on placeholder with sign-out error', async () => {
+    server.use(http.post('/api/auth/logout/', () => HttpResponse.json({ detail: 'CSRF Failed: CSRF token missing.' }, { status: 403 })));
+    await home();
+    await userEvent.setup().click(signOutBtn());
+    expect(await screen.findByRole('alert')).toHaveTextContent('Cannot sign out. Try again.');
+    expect(screen.getByText('You are logged in')).toBeInTheDocument();
+    expect(screen.queryByRole('heading', { name: 'Sign in' })).toBeNull();
+  });
+
   it('logout failure stays put with role=alert message', async () => {
     server.use(http.post('/api/auth/logout/', () => new HttpResponse(null, { status: 500 })));
     await home();

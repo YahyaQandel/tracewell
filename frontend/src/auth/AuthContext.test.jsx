@@ -147,6 +147,14 @@ describe('AuthProvider logout', () => {
     expect(r).toEqual({ ok: true });
     expect(state()).toMatch(/^anonymous/);
   });
+  it('403 CSRF Failed -> session still alive: ok false, stays authenticated', async () => {
+    server.use(http.post('/api/auth/logout/', () => HttpResponse.json({ detail: 'CSRF Failed: CSRF token missing.' }, { status: 403 })));
+    await signedIn();
+    let r;
+    await act(async () => { r = await api.logout(); });
+    expect(r).toEqual({ ok: false });
+    expect(state()).toMatch(/^authenticated/);
+  });
   it('500 / network -> ok false, state unchanged', async () => {
     await signedIn();
     server.use(http.post('/api/auth/logout/', () => new HttpResponse(null, { status: 500 })));

@@ -15,7 +15,10 @@ const PANEL_ID = 'login-error';
 
 export function LoginPage() {
   const { status } = useAuth();
-  if (status === 'checking') return <BlankSurface />;
+  // Blank surface only for the initial check; a later bfcache re-check keeps the form mounted.
+  const resolvedOnce = useRef(false);
+  if (status !== 'checking') resolvedOnce.current = true;
+  if (status === 'checking' && !resolvedOnce.current) return <BlankSurface />;
   if (status === 'authenticated') return <Navigate to="/" replace />;
   return <LoginForm />;
 }

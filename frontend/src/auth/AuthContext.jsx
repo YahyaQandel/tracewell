@@ -93,8 +93,10 @@ export function AuthProvider({ children }) {
 
   const logout = useCallback(async () => {
     try {
-      const { status: code } = await authApi.logout();
-      if (code === 204 || code === 403) {
+      const { status: code, data } = await authApi.logout();
+      // A 403 whose detail starts with "CSRF Failed" means the session is still alive.
+      const csrfFailed = code === 403 && !!data && typeof data.detail === 'string' && data.detail.startsWith('CSRF Failed');
+      if (code === 204 || (code === 403 && !csrfFailed)) {
         setUser(null);
         setStatus('anonymous');
         return { ok: true };

@@ -233,3 +233,24 @@ describe('LoginPage: S2 failure feedback (AC3)', () => {
     expect(localStorage.length + sessionStorage.length).toBe(0);
   });
 });
+
+describe('LoginPage: bfcache re-check keeps the form mounted', () => {
+  it('persisted pageshow does not unmount the form: typed username survives', async () => {
+    await loginForm('/');
+    await user().type(username(), 'alice');
+    const before = calls.me;
+    server.use(http.get('/api/auth/me/', async () => {
+      calls.me++;
+      await delay(80);
+      return HttpResponse.json({ detail: 'Authentication credentials were not provided.' }, { status: 403 });
+    }));
+    const e = new Event('pageshow');
+    e.persisted = true;
+    window.dispatchEvent(e);
+    await waitFor(() => expect(calls.me).toBe(before + 1));
+    expect(screen.getByLabelText('Username')).toHaveValue('alice');
+    expect(screen.getByRole('heading', { name: 'Sign in' })).toBeInTheDocument();
+    await delay(150);
+    expect(screen.getByLabelText('Username')).toHaveValue('alice');
+  });
+});
