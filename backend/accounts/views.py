@@ -10,6 +10,15 @@ from .authentication import AlwaysCsrfSessionAuthentication
 from .serializers import UserSerializer
 
 
+def is_utf8_encodable(value):
+    """False for lone surrogates (valid JSON escapes, but SQLite raises on them)."""
+    try:
+        value.encode("utf-8")
+    except UnicodeEncodeError:
+        return False
+    return True
+
+
 @method_decorator(ensure_csrf_cookie, name="dispatch")
 class CsrfView(APIView):
     authentication_classes = []
@@ -32,6 +41,8 @@ class LoginView(APIView):
             or not isinstance(password, str)
             or not username
             or not password
+            or not is_utf8_encodable(username)
+            or not is_utf8_encodable(password)
         ):
             return Response(
                 {"detail": "Username and password are required."},

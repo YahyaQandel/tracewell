@@ -74,6 +74,21 @@ class CreateOrgTests(APITestCase):
         self.assertEqual(res.status_code, 201)
         self.assertEqual(Organization.objects.get().name, "Acme\u200b")
 
+    def test_lone_surrogate_name_rejected_as_invalid_string(self):
+        self.client.get("/api/auth/csrf/")
+        for raw in [b'{"name":"\\ud800"}', b'{"name":"Acme\\udfff"}']:
+            with self.subTest(raw=raw):
+                res = self.client.generic(
+                    "POST",
+                    URL,
+                    raw,
+                    content_type="application/json",
+                    HTTP_X_CSRFTOKEN=self.client.cookies["csrftoken"].value,
+                )
+                self.assertEqual(res.status_code, 400)
+                self.assertEqual(res.json(), {"name": ["Not a valid string."]})
+                self.assertNothingCreated()
+
     def test_c5_missing_and_null(self):
         res = self.post({})
         self.assertEqual(res.status_code, 400)

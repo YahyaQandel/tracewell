@@ -47,6 +47,10 @@ If port 8000 is taken, run `runserver` on another port and change the Vite proxy
 
 All API paths end in `/` (`/api/orgs/`, `/api/auth/login/`). `APPEND_SLASH` is `False`, so a slashless path such as `POST /api/orgs` returns 404 (HTML, not JSON) instead of a 301 that browsers replay as GET.
 
+### Non-UTF-8 strings
+
+Strings containing lone surrogates (JSON `"\ud800"`) are rejected, since SQLite cannot store them: login returns the usual 400 `{"detail": "Username and password are required."}`, and an organization name returns 400 `{"name": ["Not a valid string."]}`.
+
 ### Operations
 
 Sessions are stored in the database; run `manage.py clearsessions` periodically (cron) to purge expired rows.

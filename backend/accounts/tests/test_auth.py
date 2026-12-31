@@ -165,3 +165,27 @@ class RoutingTests(APITestCase):
     def test_a9_non_api_path_404(self):
         self.assertEqual(APIClient().get("/").status_code, 404)
         self.assertEqual(APIClient().get("/admin/").status_code, 404)
+
+
+class LoginSurrogateTests(APITestCase):
+    def post_raw(self, body):
+        client = csrf_client()
+        client.get("/api/auth/csrf/")
+        return client.generic(
+            "POST",
+            "/api/auth/login/",
+            body,
+            content_type="application/json",
+            HTTP_X_CSRFTOKEN=client.cookies["csrftoken"].value,
+        )
+
+    def test_lone_surrogate_username_or_password_is_400_not_500(self):
+        for body in [
+            b'{"username":"\\ud800","password":"x"}',
+            b'{"username":"alice","password":"\\udfff"}',
+            b'{"username":"a\\ud800b","password":"x"}',
+        ]:
+            with self.subTest(body=body):
+                res = self.post_raw(body)
+                self.assertEqual(res.status_code, 400)
+                self.assertEqual(res.json(), {"detail": MISSING})
