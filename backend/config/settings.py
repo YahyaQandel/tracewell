@@ -35,6 +35,11 @@ MIDDLEWARE = [
     "django.contrib.auth.middleware.AuthenticationMiddleware",
 ]
 
+# Off on purpose: with APPEND_SLASH, POST /api/orgs (no slash) is a 301 that
+# browsers replay as GET (create looks like it succeeded) and a 500
+# RuntimeError under DEBUG. Slashless API paths now 404.
+APPEND_SLASH = False
+
 ROOT_URLCONF = "config.urls"
 WSGI_APPLICATION = "config.wsgi.application"
 ASGI_APPLICATION = "config.asgi.application"

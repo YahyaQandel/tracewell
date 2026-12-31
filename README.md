@@ -43,6 +43,10 @@ There is no CORS. The frontend must be same-origin via a dev proxy (Vite on port
 
 If port 8000 is taken, run `runserver` on another port and change the Vite proxy target to match. Keep the frontend dev server on port 5173: `CSRF_TRUSTED_ORIGINS` only allows that port.
 
+### Trailing slashes
+
+All API paths end in `/` (`/api/orgs/`, `/api/auth/login/`). `APPEND_SLASH` is `False`, so a slashless path such as `POST /api/orgs` returns 404 (HTML, not JSON) instead of a 301 that browsers replay as GET.
+
 ### Operations
 
 Sessions are stored in the database; run `manage.py clearsessions` periodically (cron) to purge expired rows.
