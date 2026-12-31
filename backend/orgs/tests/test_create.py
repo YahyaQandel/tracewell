@@ -151,13 +151,23 @@ class CreateOrgTests(APITestCase):
         self.assertEqual(res.json(), {"detail": ANON_DETAIL})
         self.assertNothingCreated()
 
-    def test_c10_missing_or_wrong_csrf(self):
+    def test_c10_missing_csrf_header(self):
+        self.client.get("/api/auth/csrf/")  # cookie present, header absent
+        self.assertIn("csrftoken", self.client.cookies)
         res = self.client.post(URL, {"name": "Acme"}, format="json")
         self.assertEqual(res.status_code, 403)
-        self.assertTrue(res.json()["detail"].startswith("CSRF Failed"))
+        self.assertEqual(res.json(), {"detail": "CSRF Failed: CSRF token missing."})
+        self.assertNothingCreated()
+
+    def test_c10_wrong_csrf_token(self):
+        self.client.get("/api/auth/csrf/")  # cookie present, header wrong
+        self.assertIn("csrftoken", self.client.cookies)
         res = csrf_post(self.client, URL, {"name": "Acme"}, token="wrong")
         self.assertEqual(res.status_code, 403)
-        self.assertTrue(res.json()["detail"].startswith("CSRF Failed"))
+        self.assertEqual(
+            res.json(),
+            {"detail": "CSRF Failed: CSRF token from the 'X-Csrftoken' HTTP header has incorrect length."},
+        )
         self.assertNothingCreated()
 
     def test_c11_duplicate_names_allowed(self):

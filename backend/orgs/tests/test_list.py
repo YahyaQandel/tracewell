@@ -44,7 +44,12 @@ class ListOrgTests(APITestCase):
             [("Early", "member"), ("Late", "owner")],
         )
         self.assertEqual(set(body[0]), {"id", "name", "role", "created_at"})
-        self.assertTrue(body[0]["created_at"])
+        from rest_framework.fields import DateTimeField
+
+        self.assertEqual(
+            [o["created_at"] for o in body],
+            [DateTimeField().to_representation(o.created_at) for o in (early, late)],
+        )
 
     def test_l3_no_cross_user_leakage(self):
         other = make_user("bob")

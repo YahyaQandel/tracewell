@@ -49,12 +49,14 @@ class LoginTests(APITestCase):
         res = login(csrf_client(), username="nobody")
         self.assertEqual(res.status_code, 400)
         self.assertEqual(res.json(), {"detail": BAD_CREDS})
+        self.assertNotIn("sessionid", res.cookies)
 
     def test_a3_inactive_user(self):
         make_user("ghost", is_active=False)
         res = login(csrf_client(), username="ghost")
         self.assertEqual(res.status_code, 400)
         self.assertEqual(res.json(), {"detail": BAD_CREDS})
+        self.assertNotIn("sessionid", res.cookies)
 
     def test_a4_missing_fields(self):
         for body in (
@@ -165,6 +167,11 @@ class RoutingTests(APITestCase):
     def test_a9_non_api_path_404(self):
         self.assertEqual(APIClient().get("/").status_code, 404)
         self.assertEqual(APIClient().get("/admin/").status_code, 404)
+
+    def test_a9_no_cors_headers_for_foreign_origin(self):
+        res = APIClient().get("/api/auth/csrf/", HTTP_ORIGIN="http://evil.example")
+        self.assertEqual(res.status_code, 200)
+        self.assertFalse(res.has_header("Access-Control-Allow-Origin"))
 
 
 class LoginSurrogateTests(APITestCase):
