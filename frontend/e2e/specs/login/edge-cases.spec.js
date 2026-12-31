@@ -45,7 +45,7 @@ test.describe('Session checks and edge cases', () => {
 
     // Then: sign-in is shown with no error message
     await expect(login.heading()).toBeVisible();
-    await expect(login.errorPanel()).toHaveCount(0);
+    await expect(login.errorPanel()).toBeEmpty();
     expect(api.count('me')).toBeGreaterThanOrEqual(1);
   });
 
@@ -103,6 +103,6 @@ test.describe('Session checks and edge cases', () => {
 
     // Then: sign-in is shown with no sign-out error
     await expect(login.heading()).toBeVisible();
-    await expect(home.alert()).toHaveCount(0);
+    await expect(home.alert()).toBeEmpty();
   });
 });

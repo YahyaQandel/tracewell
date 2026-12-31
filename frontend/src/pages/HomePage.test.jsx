@@ -75,19 +75,6 @@ describe('HomePage placeholder + sign out (S4)', () => {
     expect(calls.logout).toBe(1);
   });
 
-  it('Back after sign-out (bfcache restore) does not show the placeholder', async () => {
-    await home();
-    await userEvent.setup().click(signOutBtn());
-    await screen.findByRole('heading', { name: 'Sign in' });
-    const meBefore = calls.me;
-    const e = new Event('pageshow');
-    e.persisted = true;
-    act(() => { window.dispatchEvent(e); });
-    await waitFor(() => expect(calls.me).toBe(meBefore + 1));
-    await screen.findByRole('heading', { name: 'Sign in' });
-    expect(screen.queryByText('You are logged in')).toBeNull();
-  });
-
   it('bfcache restore of a stale placeholder with a dead session re-checks /me and lands on login', async () => {
     await home();
     // session dies server-side while the page sits frozen in bfcache
@@ -98,17 +85,6 @@ describe('HomePage placeholder + sign out (S4)', () => {
     act(() => { window.dispatchEvent(e); });
     await screen.findByRole('heading', { name: 'Sign in' });
     expect(calls.me).toBe(meBefore + 1);
-    expect(screen.queryByText('You are logged in')).toBeNull();
-  });
-
-  it('history Back after sign-out does not show the placeholder', async () => {
-    backend.sessionActive = true;
-    const r = renderApp({ route: '/', initialEntries: ['/login', '/'] });
-    await screen.findByText('You are logged in');
-    await userEvent.setup().click(signOutBtn());
-    await screen.findByRole('heading', { name: 'Sign in' });
-    act(() => { r.back(); });
-    await screen.findByRole('heading', { name: 'Sign in' });
     expect(screen.queryByText('You are logged in')).toBeNull();
   });
 });

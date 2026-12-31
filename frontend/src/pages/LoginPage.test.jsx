@@ -254,3 +254,27 @@ describe('LoginPage: bfcache re-check keeps the form mounted', () => {
     expect(screen.getByLabelText('Username')).toHaveValue('alice');
   });
 });
+
+describe('AuthProvider: stale bfcache /me re-check must not overwrite newer state', () => {
+  it('a /me 403 resolving after a successful login does not bounce the user back to login', async () => {
+    await loginForm('/');
+    // bfcache restore starts a re-check whose response is slow
+    server.use(http.get('/api/auth/me/', async () => {
+      calls.me++;
+      await delay(150);
+      return HttpResponse.json({ detail: 'Authentication credentials were not provided.' }, { status: 403 });
+    }));
+    const e = new Event('pageshow');
+    e.persisted = true;
+    window.dispatchEvent(e);
+    await waitFor(() => expect(calls.me).toBe(2));
+    // user signs in while the stale check is in flight
+    await user().type(username(), 'alice');
+    await user().type(password(), 'secret{Enter}');
+    await screen.findByText('You are logged in');
+    // stale 403 now resolves
+    await delay(300);
+    expect(screen.getByText('You are logged in')).toBeInTheDocument();
+    expect(screen.queryByRole('heading', { name: 'Sign in' })).toBeNull();
+  });
+});

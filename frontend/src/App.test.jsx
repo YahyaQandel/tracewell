@@ -8,7 +8,7 @@ describe('route guard (S3, AC4)', () => {
   it.each(['/', '/nope', '/runs/12/deep'])('signed out at %s -> login, no alert', async (route) => {
     renderApp({ route });
     expect(await screen.findByRole('heading', { name: 'Sign in' })).toBeInTheDocument();
-    expect(screen.queryByRole('alert')).toBeNull();
+    expect(screen.getByRole('alert')).toBeEmptyDOMElement();
     expect(screen.queryByText('You are logged in')).toBeNull();
   });
 
@@ -39,7 +39,7 @@ describe('route guard (S3, AC4)', () => {
   it('/me 403 -> silent redirect (no error panel)', async () => {
     renderApp({ route: '/' });
     await screen.findByRole('heading', { name: 'Sign in' });
-    expect(screen.queryByRole('alert')).toBeNull();
+    expect(screen.getByRole('alert')).toBeEmptyDOMElement();
   });
 
   it('/me network error -> login with unreachable message from first render', async () => {

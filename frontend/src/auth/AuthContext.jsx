@@ -32,10 +32,15 @@ export function AuthProvider({ children }) {
   const [user, setUser] = useState(/** @type {User | null} */ (null));
   const [meUnreachable, setMeUnreachable] = useState(false);
   const started = useRef(false);
+  // Sequence id: each /me check takes a number; login/logout success bumps it, so a
+  // slower, older /me response (e.g. bfcache re-check) never overwrites newer state.
+  const seq = useRef(0);
 
   const check = useCallback(async () => {
+    const mine = ++seq.current;
     try {
       const { status: code, data } = await authApi.getMe();
+      if (mine !== seq.current) return;
       if (code === 200 && data) {
         setUser(data);
         setMeUnreachable(false);
@@ -46,6 +51,7 @@ export function AuthProvider({ children }) {
         setStatus('anonymous');
       }
     } catch {
+      if (mine !== seq.current) return;
       setUser(null);
       setMeUnreachable(true);
       setStatus('anonymous');
@@ -76,6 +82,7 @@ export function AuthProvider({ children }) {
     try {
       const { status: code, data } = await authApi.login(username, password);
       if (code === 200 && data) {
+        seq.current++;
         setUser(data);
         setMeUnreachable(false);
         setStatus('authenticated');
@@ -97,6 +104,7 @@ export function AuthProvider({ children }) {
       // A 403 whose detail starts with "CSRF Failed" means the session is still alive.
       const csrfFailed = code === 403 && !!data && typeof data.detail === 'string' && data.detail.startsWith('CSRF Failed');
       if (code === 204 || (code === 403 && !csrfFailed)) {
+        seq.current++;
         setUser(null);
         setStatus('anonymous');
         return { ok: true };

@@ -96,7 +96,7 @@ test.describe('Sign in and sign out', () => {
     // Then: back on sign-in, with no confirm dialog and no error
     await expect(login.heading()).toBeVisible();
     await expect(login.usernameField()).toBeFocused();
-    await expect(home.alert()).toHaveCount(0);
+    await expect(home.alert()).toBeEmpty();
 
     // And: the logout request carried the token rotated at login, not the first one
     expect(api.count('logout')).toBe(1);

@@ -12,7 +12,7 @@ body { min-height: 100%; }
 .tw-login__field .tw-field, .tw-login__field .tw-input { width: 100%; box-sizing: border-box; }
 .tw-login__submit { width: 100%; justify-content: center; }
 .tw-errpanel { display: flex; align-items: flex-start; gap: var(--tw-sp-2, 8px); padding: var(--tw-sp-2, 8px) var(--tw-sp-3, 12px); background: var(--tw-fail-soft); border: 1px solid var(--tw-fail); color: var(--tw-fg); border-radius: var(--tw-radius-md, 6px); font: inherit; font-size: var(--tw-fs-sm, 13px); overflow-wrap: anywhere; }
-.tw-errpanel[hidden] { display: none; }
+.tw-errpanel:empty { padding: 0; border: 0; height: 0; min-height: 0; overflow: hidden; margin-bottom: calc(-1 * var(--tw-sp-4, 16px)); } /* collapsed but still in the a11y tree: no display:none, no hidden */
 .tw-errpanel--bar { margin: var(--tw-sp-3, 12px) var(--tw-sp-6, 24px) 0; }
 .tw-errpanel svg { color: var(--tw-fail); margin-top: 2px; }
 .tw-username { margin-right: var(--tw-sp-2, 8px); display: inline-block; vertical-align: middle; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; max-width: 24ch; min-width: 0; }
